@@ -8,6 +8,7 @@ import {provideRouter} from '@angular/router';
 
 import {routes} from './app.routes';
 import {
+  NbAlertModule,
   NbDialogModule, NbInputModule,
   NbLayoutModule,
   NbMenuModule,
@@ -42,6 +43,7 @@ export const appConfig: ApplicationConfig = {
       NbDialogModule.forRoot(),
       NbInputModule,
       NbTreeGridModule,
+      NbAlertModule,
     ),
 
   ]

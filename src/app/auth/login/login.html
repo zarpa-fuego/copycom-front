@@ -1,6 +1,7 @@
 <nb-layout>
   <nb-layout-column>
-    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div
+      style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
 
       <nb-card style="max-width: 450px; width: 100%; margin: 1rem;">
         <nb-card-header>
@@ -74,7 +75,11 @@
               Iniciar Sesión
             </button>
           </form>
-
+          <br>
+          <button nbButton fullWidth [routerLink]="'/pedido-consulta'" status="info">
+            <nb-icon icon="search-outline"></nb-icon>
+            Consultar Pedido
+          </button>
         </nb-card-body>
       </nb-card>
     </div>

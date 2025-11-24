@@ -5,7 +5,7 @@ import {AuthService} from '../services/auth-service';
 
 export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
   // ✅ Endpoints públicos que NO requieren token
-  const publicEndpoints = ['/api/auth/login', '/api/auth/register', '/api/public'];
+  const publicEndpoints = ['/api/auth/login', '/api/auth/register', '/api/public','/api/pedido-consulta'];
   const isPublicEndpoint = publicEndpoints.some(endpoint => req.url.includes(endpoint));
   const authService = inject(AuthService);
 

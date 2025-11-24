@@ -5,12 +5,17 @@ import {Login} from './auth/login/login';
 import {loginGuard} from './guards/login-guard';
 import {authGuard} from './guards/auth-guard';
 import {CategoriaList} from './pages/producto/categoria-list/categoria-list';
+import {PedidoConsulta} from './pages/pedido-consulta/pedido-consulta';
 
 export const routes: Routes = [
   {
     path: 'login',
     component: Login,
     canActivate: [loginGuard],
+  },
+  {
+    path: 'pedido-consulta',
+    component: PedidoConsulta,
   },
 
   {

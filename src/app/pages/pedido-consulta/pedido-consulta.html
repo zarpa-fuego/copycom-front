@@ -1,0 +1,52 @@
+<nb-layout>
+  <nb-layout-column>
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 2rem;">
+      <nb-card style="max-width: 600px; width: 100%;">
+        <nb-card-header>
+          <h2>Consulta de Pedido</h2>
+        </nb-card-header>
+        <nb-card-body>
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem;">Número de Serie</label>
+            <input
+              nbInput
+              fullWidth
+              type="text"
+              [(ngModel)]="serieNumeroSearch"
+              placeholder="Ingrese número de serie"
+              fieldSize="large"
+            >
+          </div>
+
+          <button
+            nbButton
+            fullWidth
+            status="primary"
+            size="large"
+            (click)="searchPedido()">
+            <nb-icon icon="search-outline"></nb-icon>
+            Buscar
+          </button>
+
+          @if ($pedidoConsultaModel()) {
+            <div style="margin-top: 2rem;">
+              <h3>Resultado:</h3>
+              <p><strong>Serie:</strong> {{ $pedidoConsultaModel()?.serieNumero }}</p>
+              <p><strong>Fecha:</strong> {{ $pedidoConsultaModel()?.fechaPedido | date }}</p>
+
+              @if ($pedidoConsultaModel()?.estadoProceso) {
+                <nb-alert status="success">
+                  ¡Ya terminamos su pedido, puede pasar a caja a retirarlo!
+                </nb-alert>
+              } @else {
+                <nb-alert status="warning">
+                  Estamos trabajando, ¡espérenos un momento más!
+                </nb-alert>
+              }
+            </div>
+          }
+        </nb-card-body>
+      </nb-card>
+    </div>
+  </nb-layout-column>
+</nb-layout>

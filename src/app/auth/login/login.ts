@@ -10,7 +10,7 @@ import {
 } from '@nebular/theme';
 import {NgIf} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {AuthService} from '../../services/auth-service';
 import {PedidoService} from '../../services/pedido-service';
 
@@ -26,7 +26,8 @@ import {PedidoService} from '../../services/pedido-service';
     FormsModule,
     NbInputModule,
     NbButtonModule,
-    NbCheckboxModule
+    NbCheckboxModule,
+    RouterLink
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
