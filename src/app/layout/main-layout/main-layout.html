@@ -1,0 +1,39 @@
+<nb-layout>
+  <nb-layout-header fixed>
+    <button nbButton ghost (click)="sidebar.toggle()">
+      <nb-icon icon="menu-outline"></nb-icon>
+    </button>
+    <span style="margin-left: 1rem; font-weight: 600;">Copycom App</span>
+
+    <nb-actions size="medium" style="margin-left: auto;">
+      <nb-action>
+        <nb-search type="rotate-layout"></nb-search>
+      </nb-action>
+
+      <nb-action icon="bell-outline" badgeText="5" badgeStatus="danger">
+      </nb-action>
+
+      <nb-action>
+        <nb-user
+          [nbContextMenu]="userMenu"
+          nbContextMenuTag="user-context-menu"
+          [name]="userName"
+          [title]="userRole"
+          [picture]="userPicture">
+        </nb-user>
+      </nb-action>
+    </nb-actions>
+  </nb-layout-header>
+
+  <nb-sidebar #sidebar  responsive>
+    <nb-menu [items]="menuItems"></nb-menu>
+  </nb-sidebar>
+
+  <nb-layout-column>
+    <router-outlet></router-outlet>
+  </nb-layout-column>
+
+  <nb-layout-footer fixed>
+    © 2025 - Copycom App | {{ userName }} ({{ userRole }})
+  </nb-layout-footer>
+</nb-layout>

@@ -1,0 +1,82 @@
+<nb-layout>
+  <nb-layout-column>
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+
+      <nb-card style="max-width: 450px; width: 100%; margin: 1rem;">
+        <nb-card-header>
+          <div style="text-align: center;">
+            <nb-icon icon="person-outline" style="font-size: 4rem; color: #667eea;"></nb-icon>
+            <h2 style="margin: 0.5rem 0 0 0;">Iniciar Sesión</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.7;">Bienvenido de vuelta</p>
+          </div>
+        </nb-card-header>
+
+        <nb-card-body>
+          <nb-alert *ngIf="showError" status="danger" closable (close)="showError = false">
+            {{ errorMessage }}
+          </nb-alert>
+
+          <form (ngSubmit)="onLogin()">
+            <div style="margin-bottom: 1.5rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email</label>
+              <input
+                nbInput
+                fullWidth
+                type="email"
+                placeholder="correo@ejemplo.com"
+                [(ngModel)]="email"
+                name="email"
+                fieldSize="large">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Contraseña</label>
+              <div style="position: relative;">
+                <input
+                  nbInput
+                  fullWidth
+                  [type]="showPassword ? 'text' : 'password'"
+                  placeholder="Tu contraseña"
+                  [(ngModel)]="password"
+                  name="password"
+                  fieldSize="large">
+                <button
+                  type="button"
+                  nbButton
+                  ghost
+                  (click)="togglePassword()"
+                  style="position: absolute; right: 0; top: 0; height: 100%;">
+                  <nb-icon [icon]="showPassword ? 'eye-off-outline' : 'eye-outline'"></nb-icon>
+                </button>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <nb-checkbox [(ngModel)]="rememberMe" name="rememberMe">
+                Recordarme
+              </nb-checkbox>
+              <button
+                type="button"
+                nbButton
+                ghost
+                size="small"
+                (click)="onForgotPassword()">
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+
+            <button
+              nbButton
+              fullWidth
+              status="primary"
+              size="large"
+              type="submit">
+              Iniciar Sesión
+            </button>
+          </form>
+
+        </nb-card-body>
+      </nb-card>
+    </div>
+  </nb-layout-column>
+</nb-layout>

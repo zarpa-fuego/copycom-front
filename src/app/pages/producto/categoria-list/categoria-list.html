@@ -1,0 +1,91 @@
+@let categorias = $categoriaModelList();
+
+<nb-card>
+  <nb-card-header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h5>Categorías</h5>
+      <button nbButton outline status="primary" (click)="openForm(dialog)">
+        <nb-icon icon="plus-circle-outline"></nb-icon>
+        Crear
+      </button>
+    </div>
+  </nb-card-header>
+
+  <nb-card-body>
+    <nb-list>
+      @for (categoria of categorias; track categoria.id) {
+        <nb-list-item>
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div style="flex: 1;">
+              <strong>{{ categoria.nombre }}</strong>
+              <div style="color: #8f9bb3; font-size: 0.9em;">{{ categoria.descripcion }}</div>
+            </div>
+            <div>
+              <button nbButton size="small" status="info" ghost (click)="openForm(dialog, categoria)">
+                <nb-icon icon="edit-outline"></nb-icon>
+              </button>
+              <button nbButton size="small" status="danger" ghost (click)="openDeleteConfirmation(deleteDialog, categoria)">
+                <nb-icon icon="trash-2-outline"></nb-icon>
+              </button>
+            </div>
+          </div>
+        </nb-list-item>
+      } @empty {
+        <nb-list-item>
+          <div style="text-align: center; color: #8f9bb3; padding: 20px;">
+            No hay categorías registradas
+          </div>
+        </nb-list-item>
+      }
+    </nb-list>
+  </nb-card-body>
+</nb-card>
+
+<!-- Dialog de Formulario (Crear/Editar) -->
+<ng-template #dialog let-data let-ref="dialogRef">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <nb-card>
+      <nb-card-header>
+        {{ categoriaIdToEdit ? 'Editar' : 'Nueva' }} Categoría
+      </nb-card-header>
+
+      <nb-card-body>
+        <input type="text" nbInput fullWidth formControlName="nombre" status="basic" placeholder="Nombre">
+        <input type="text" nbInput fullWidth formControlName="descripcion" status="basic" placeholder="Descripción" style="margin-top: 1rem;">
+      </nb-card-body>
+
+      <nb-card-footer>
+        <button type="submit" nbButton outline status="primary" [disabled]="form.invalid">
+          <nb-icon icon="save-outline"></nb-icon> Guardar
+        </button>
+        <button type="button" nbButton status="basic" (click)="ref.close()">
+          <nb-icon icon="close-outline"></nb-icon> Cancelar
+        </button>
+      </nb-card-footer>
+    </nb-card>
+  </form>
+</ng-template>
+
+<!-- Dialog de Confirmación de Eliminación -->
+<ng-template #deleteDialog let-categoria let-ref="dialogRef">
+  <nb-card status="danger">
+    <nb-card-header>
+      <nb-icon icon="alert-triangle-outline"></nb-icon>
+      Confirmar Eliminación
+    </nb-card-header>
+
+    <nb-card-body>
+      <p>¿Está seguro que desea eliminar la categoría <strong>{{ categoria.nombre }}</strong>?</p>
+      <p style="color: #8f9bb3; font-size: 0.9em;">Esta acción no se puede deshacer.</p>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <button nbButton status="danger" (click)="delete(categoria.id)">
+        <nb-icon icon="trash-2-outline"></nb-icon> Eliminar
+      </button>
+      <button nbButton status="basic" (click)="ref.close()">
+        <nb-icon icon="close-outline"></nb-icon> Cancelar
+      </button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

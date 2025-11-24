@@ -1,0 +1,87 @@
+<h1>Dashboard</h1>
+
+
+  @for (stat of stats; track stat) {
+
+
+  <nb-card [status]="stat.status" accent="success">
+    <nb-card-body>
+      <nb-icon [icon]="stat.icon" style="font-size: 2rem;"></nb-icon>
+      <h2 style="margin: 0.5rem 0;">{{ stat.value }}</h2>
+      <p style="margin: 0; opacity: 0.7;">{{ stat.title }}</p>
+    </nb-card-body>
+  </nb-card>
+  }
+
+
+
+  <nb-card>
+    <nb-card-header>Ventas Mensuales</nb-card-header>
+    <nb-card-body>
+      <p style="text-align: center; padding: 3rem; color: #8f9bb3;">Gráfico de ventas mensuales</p>
+    </nb-card-body>
+  </nb-card>
+
+  <nb-card>
+    <nb-card-header>Actividad Reciente</nb-card-header>
+    <nb-card-body>
+      <nb-list>
+        <nb-list-item *ngFor="let activity of recentActivities">
+          <nb-user
+            [name]="activity.user"
+            [title]="activity.action"
+            size="medium">
+          </nb-user>
+          <small style="margin-left: auto; opacity: 0.7;">{{ activity.time }}</small>
+        </nb-list-item>
+      </nb-list>
+    </nb-card-body>
+    <nb-card-footer>
+      <button nbButton status="primary" size="small">Ver Todo</button>
+    </nb-card-footer>
+  </nb-card>
+
+
+<nb-card>
+  <nb-card-header>Estado del Sistema</nb-card-header>
+  <nb-card-body>
+    <div style="margin-bottom: 1.5rem;">
+      <label style="display: block; margin-bottom: 0.5rem;">CPU</label>
+      <nb-progress-bar [value]="75" status="success"></nb-progress-bar>
+    </div>
+    <div style="margin-bottom: 1.5rem;">
+      <label style="display: block; margin-bottom: 0.5rem;">Memoria</label>
+      <nb-progress-bar [value]="60" status="info"></nb-progress-bar>
+    </div>
+    <div style="margin-bottom: 1.5rem;">
+      <label style="display: block; margin-bottom: 0.5rem;">Disco</label>
+      <nb-progress-bar [value]="85" status="warning"></nb-progress-bar>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<nb-alert status="info" closable>
+  <strong>Notificación:</strong> Tienes 3 tareas pendientes por completar hoy.
+</nb-alert>
+
+<nb-card>
+  <nb-card-header>Acciones Rápidas</nb-card-header>
+  <nb-card-body>
+    <button nbButton status="primary" hero style="margin-right: 0.5rem;">
+      <nb-icon icon="plus-outline"></nb-icon>
+      Nuevo Usuario
+    </button>
+    <button nbButton status="success" hero style="margin-right: 0.5rem;">
+      <nb-icon icon="shopping-cart-outline"></nb-icon>
+      Nueva Venta
+    </button>
+    <button nbButton status="info" hero style="margin-right: 0.5rem;">
+      <nb-icon icon="file-text-outline"></nb-icon>
+      Generar Reporte
+    </button>
+    <button nbButton status="warning" hero>
+      <nb-icon icon="settings-outline"></nb-icon>
+      Configurar
+    </button>
+  </nb-card-body>
+</nb-card>
