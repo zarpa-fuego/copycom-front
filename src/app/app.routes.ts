@@ -6,6 +6,9 @@ import {loginGuard} from './guards/login-guard';
 import {authGuard} from './guards/auth-guard';
 import {CategoriaList} from './pages/producto/categoria-list/categoria-list';
 import {PedidoConsulta} from './pages/pedido-consulta/pedido-consulta';
+import {PedidoList} from './pages/pedido/pedido-list/pedido-list';
+import {EnvioList} from './pages/envio/envio-list/envio-list';
+import {RastreoEnvio} from './pages/rastreo/rastreo-envio/rastreo-envio';
 
 export const routes: Routes = [
   {
@@ -16,6 +19,10 @@ export const routes: Routes = [
   {
     path: 'pedido-consulta',
     component: PedidoConsulta,
+  },
+  {
+    path: 'rastreo',
+    component: RastreoEnvio,
   },
 
   {
@@ -36,6 +43,16 @@ export const routes: Routes = [
       {
         path: 'categoria/lista',
         component: CategoriaList,
+        canActivate: [authGuard,],
+      },
+      {
+        path: 'pedidos/lista',
+        component: PedidoList,
+        canActivate: [authGuard,],
+      },
+      {
+        path: 'envios/lista',
+        component: EnvioList,
         canActivate: [authGuard,],
       },
 

@@ -60,6 +60,30 @@ export class MainLayout implements OnInit {
         }
       ]
     },
+    {
+      title: 'Pedidos',
+      icon: 'shopping-cart-outline',
+      children: [
+        {
+          title: 'Lista de Pedidos',
+          link: '/pedidos/lista'
+        }
+      ]
+    },
+    {
+      title: 'Envíos',
+      icon: 'car-outline',
+      children: [
+        {
+          title: 'Lista de Envíos',
+          link: '/envios/lista'
+        },
+        {
+          title: 'Rastreo de Envíos',
+          link: '/rastreo'
+        }
+      ]
+    },
 
     {
       title: 'Reportes',

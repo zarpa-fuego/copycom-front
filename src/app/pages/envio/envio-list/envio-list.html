@@ -1,0 +1,216 @@
+@let envios = $envioList();
+
+<nb-card>
+  <nb-card-header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h5>Gestión de Envíos</h5>
+      <button nbButton outline status="primary" (click)="openForm(dialog)">
+        <nb-icon icon="plus-circle-outline"></nb-icon>
+        Nuevo Envío
+      </button>
+    </div>
+  </nb-card-header>
+
+  <nb-card-body>
+    <nb-list>
+      @for (envio of envios; track envio.id) {
+        <nb-list-item>
+          <div style="display: flex; justify-content: space-between; align-items: start; width: 100%; padding: 1rem; border: 1px solid #e4e9f2; border-radius: 8px; margin-bottom: 0.5rem;">
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                <div style="background: #3366ff; color: white; padding: 8px 12px; border-radius: 6px; font-weight: 600;">
+                  <nb-icon icon="cube-outline" style="color: white;"></nb-icon>
+                  Guía: {{ envio.numeroGuia }}
+                </div>
+                <span [class]="getEstadoBadgeClass(envio.estadoEnvio)" 
+                      style="padding: 6px 12px; border-radius: 6px; font-size: 0.9em; font-weight: 500;">
+                  {{ envio.estadoEnvio }}
+                </span>
+              </div>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+                <div>
+                  <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Pedido</div>
+                  <div style="font-weight: 500; color: #222b45;">
+                    <nb-icon icon="shopping-cart-outline" style="margin-right: 4px;"></nb-icon>
+                    #{{ envio.idPedido }}
+                  </div>
+                </div>
+                <div>
+                  <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Transportista</div>
+                  <div style="font-weight: 500; color: #222b45;">
+                    <nb-icon icon="car-outline" style="margin-right: 4px;"></nb-icon>
+                    {{ envio.transportista }}
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 0.75rem;">
+                <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Origen</div>
+                <div style="font-size: 0.9em; color: #222b45;">
+                  <nb-icon icon="pin-outline" style="margin-right: 4px; color: #00d68f;"></nb-icon>
+                  {{ envio.direccionOrigen }}
+                </div>
+              </div>
+
+              <div style="margin-bottom: 0.75rem;">
+                <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Destino</div>
+                <div style="font-size: 0.9em; color: #222b45;">
+                  <nb-icon icon="navigation-2-outline" style="margin-right: 4px; color: #ff6b6b;"></nb-icon>
+                  {{ envio.direccionDestino }}
+                </div>
+              </div>
+
+              @if (envio.fechaEstimadaEntrega) {
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: #8f9bb3; font-size: 0.85em;">
+                  <nb-icon icon="calendar-outline"></nb-icon>
+                  <span>Entrega estimada: {{ envio.fechaEstimadaEntrega | date:'short' }}</span>
+                </div>
+              }
+            </div>
+            <div style="display: flex; gap: 0.5rem; margin-left: 1rem;">
+              <button nbButton size="small" status="info" ghost (click)="openForm(dialog, envio)" title="Editar">
+                <nb-icon icon="edit-outline"></nb-icon>
+              </button>
+              <button nbButton size="small" status="danger" ghost (click)="openDeleteConfirmation(deleteDialog, envio)" title="Eliminar">
+                <nb-icon icon="trash-2-outline"></nb-icon>
+              </button>
+            </div>
+          </div>
+        </nb-list-item>
+      } @empty {
+        <nb-list-item>
+          <div style="text-align: center; color: #8f9bb3; padding: 40px;">
+            <nb-icon icon="cube-outline" style="font-size: 3rem; opacity: 0.3; margin-bottom: 1rem;"></nb-icon>
+            <p style="font-size: 1.1em;">No hay envíos registrados</p>
+            <p style="font-size: 0.9em;">Crea tu primer envío usando el botón "Nuevo Envío"</p>
+          </div>
+        </nb-list-item>
+      }
+    </nb-list>
+  </nb-card-body>
+</nb-card>
+
+<!-- Dialog de Formulario -->
+<ng-template #dialog let-ref="dialogRef">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <nb-card>
+      <nb-card-header>
+        {{ envioIdToEdit ? 'Editar' : 'Nuevo' }} Envío
+      </nb-card-header>
+
+      <nb-card-body>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">Pedido *</label>
+            <nb-select formControlName="idPedido" placeholder="Seleccionar Pedido" fullWidth>
+              @for (pedido of $pedidos(); track pedido.id) {
+                <nb-option [value]="pedido.id">
+                  {{ pedido.numeroPedido }} - Cliente: {{ pedido.idCliente }}
+                </nb-option>
+              }
+            </nb-select>
+          </div>
+
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">Estado *</label>
+            <nb-select formControlName="estadoEnvio" placeholder="Estado" fullWidth>
+              @for (option of estadoOptions; track option.value) {
+                <nb-option [value]="option.value">{{ option.label }}</nb-option>
+              }
+            </nb-select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+            <nb-icon icon="pin-outline" style="margin-right: 4px;"></nb-icon>
+            Dirección de Origen *
+          </label>
+          <input type="text" nbInput fullWidth formControlName="direccionOrigen" 
+                 status="basic" placeholder="Ej: Av. Principal 123, Lima">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+            <nb-icon icon="navigation-2-outline" style="margin-right: 4px;"></nb-icon>
+            Dirección de Destino *
+          </label>
+          <input type="text" nbInput fullWidth formControlName="direccionDestino" 
+                 status="basic" placeholder="Ej: Jr. Los Olivos 456, San Juan de Lurigancho">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+              <nb-icon icon="car-outline" style="margin-right: 4px;"></nb-icon>
+              Transportista *
+            </label>
+            <input type="text" nbInput fullWidth formControlName="transportista" 
+                   status="basic" placeholder="Ej: Olva Courier">
+          </div>
+          
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+              <nb-icon icon="cube-outline" style="margin-right: 4px;"></nb-icon>
+              Número de Guía *
+            </label>
+            <input type="text" nbInput fullWidth formControlName="numeroGuia" 
+                   status="basic" placeholder="Ej: OLV-123456789">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+            <nb-icon icon="calendar-outline" style="margin-right: 4px;"></nb-icon>
+            Fecha Estimada de Entrega
+          </label>
+          <input type="date" nbInput fullWidth formControlName="fechaEstimadaEntrega" status="basic">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
+            <nb-icon icon="file-text-outline" style="margin-right: 4px;"></nb-icon>
+            Observaciones
+          </label>
+          <textarea nbInput fullWidth formControlName="observaciones" 
+                    placeholder="Notas adicionales sobre el envío..." rows="4"></textarea>
+        </div>
+      </nb-card-body>
+
+      <nb-card-footer>
+        <button type="submit" nbButton outline status="primary" [disabled]="form.invalid">
+          <nb-icon icon="save-outline"></nb-icon> Guardar
+        </button>
+        <button type="button" nbButton status="basic" (click)="ref.close()">
+          <nb-icon icon="close-outline"></nb-icon> Cancelar
+        </button>
+      </nb-card-footer>
+    </nb-card>
+  </form>
+</ng-template>
+
+<!-- Dialog de Confirmación de Eliminación -->
+<ng-template #deleteDialog let-envio let-ref="dialogRef">
+  <nb-card status="danger">
+    <nb-card-header>
+      <nb-icon icon="alert-triangle-outline"></nb-icon>
+      Confirmar Eliminación
+    </nb-card-header>
+
+    <nb-card-body>
+      <p>¿Está seguro que desea eliminar el envío con guía <strong>{{ envio.numeroGuia }}</strong>?</p>
+      <p style="color: #8f9bb3; font-size: 0.9em;">Esta acción no se puede deshacer.</p>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <button nbButton status="danger" (click)="delete(envio.id!)">
+        <nb-icon icon="trash-2-outline"></nb-icon> Eliminar
+      </button>
+      <button nbButton status="basic" (click)="ref.close()">
+        <nb-icon icon="close-outline"></nb-icon> Cancelar
+      </button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>
+

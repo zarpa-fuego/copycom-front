@@ -12,6 +12,7 @@ import {
   NbDialogModule, NbInputModule,
   NbLayoutModule,
   NbMenuModule,
+  NbProgressBarModule,
   NbSidebarModule,
   NbThemeModule,
   NbToastrModule, NbTreeGridModule
@@ -44,6 +45,7 @@ export const appConfig: ApplicationConfig = {
       NbInputModule,
       NbTreeGridModule,
       NbAlertModule,
+      NbProgressBarModule,
     ),
 
   ]

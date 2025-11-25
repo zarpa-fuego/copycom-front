@@ -1,0 +1,133 @@
+@let pedidos = $pedidoList();
+
+<nb-card>
+  <nb-card-header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h5>Gestión de Pedidos</h5>
+      <button nbButton outline status="primary" (click)="openForm(dialog)">
+        <nb-icon icon="plus-circle-outline"></nb-icon>
+        Nuevo Pedido
+      </button>
+    </div>
+  </nb-card-header>
+
+  <nb-card-body>
+    <nb-list>
+      @for (pedido of pedidos; track pedido.id) {
+        <nb-list-item>
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div style="flex: 1;">
+              <strong>{{ pedido.numeroPedido }}</strong>
+              <div style="color: #8f9bb3; font-size: 0.9em;">
+                Cliente: {{ pedido.idCliente }} | Total: S/ {{ pedido.total }}
+              </div>
+              <div style="margin-top: 0.5rem;">
+                <span [class]="getEstadoBadgeClass(pedido.estadoPedido)" 
+                      style="padding: 4px 8px; border-radius: 4px; font-size: 0.85em;">
+                  {{ pedido.estadoPedido }}
+                </span>
+                <span style="margin-left: 8px; color: #8f9bb3; font-size: 0.85em;">
+                  Prioridad: {{ pedido.prioridad }}
+                </span>
+              </div>
+            </div>
+            <div>
+              <button nbButton size="small" status="info" ghost (click)="openForm(dialog, pedido)">
+                <nb-icon icon="edit-outline"></nb-icon>
+              </button>
+              <button nbButton size="small" status="danger" ghost (click)="openDeleteConfirmation(deleteDialog, pedido)">
+                <nb-icon icon="trash-2-outline"></nb-icon>
+              </button>
+            </div>
+          </div>
+        </nb-list-item>
+      } @empty {
+        <nb-list-item>
+          <div style="text-align: center; color: #8f9bb3; padding: 20px;">
+            No hay pedidos registrados
+          </div>
+        </nb-list-item>
+      }
+    </nb-list>
+  </nb-card-body>
+</nb-card>
+
+<!-- Dialog de Formulario -->
+<ng-template #dialog let-ref="dialogRef">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <nb-card>
+      <nb-card-header>
+        {{ pedidoIdToEdit ? 'Editar' : 'Nuevo' }} Pedido
+      </nb-card-header>
+
+      <nb-card-body>
+        <input type="text" nbInput fullWidth formControlName="numeroPedido" 
+               status="basic" placeholder="Número de Pedido" style="margin-bottom: 1rem;">
+        
+        <nb-select formControlName="estadoPedido" placeholder="Estado" style="margin-bottom: 1rem;">
+          @for (option of estadoOptions; track option.value) {
+            <nb-option [value]="option.value">{{ option.label }}</nb-option>
+          }
+        </nb-select>
+
+        <nb-select formControlName="prioridad" placeholder="Prioridad" style="margin-bottom: 1rem;">
+          @for (option of prioridadOptions; track option.value) {
+            <nb-option [value]="option.value">{{ option.label }}</nb-option>
+          }
+        </nb-select>
+
+        <input type="text" nbInput fullWidth formControlName="idCliente" 
+               status="basic" placeholder="ID Cliente" style="margin-bottom: 1rem;">
+        
+        <input type="number" nbInput fullWidth formControlName="subtotal" 
+               status="basic" placeholder="Subtotal" style="margin-bottom: 1rem;">
+        
+        <input type="number" nbInput fullWidth formControlName="descuento" 
+               status="basic" placeholder="Descuento" style="margin-bottom: 1rem;">
+        
+        <input type="number" nbInput fullWidth formControlName="total" 
+               status="basic" placeholder="Total" style="margin-bottom: 1rem;">
+        
+        <input type="date" nbInput fullWidth formControlName="fechaEntregaEstimada" 
+               status="basic" style="margin-bottom: 1rem;">
+        
+        <textarea nbInput fullWidth formControlName="observaciones" 
+                  placeholder="Observaciones" rows="3"></textarea>
+      </nb-card-body>
+
+      <nb-card-footer>
+        <button type="submit" nbButton outline status="primary" [disabled]="form.invalid">
+          <nb-icon icon="save-outline"></nb-icon> Guardar
+        </button>
+        <button type="button" nbButton status="basic" (click)="ref.close()">
+          <nb-icon icon="close-outline"></nb-icon> Cancelar
+        </button>
+      </nb-card-footer>
+    </nb-card>
+  </form>
+</ng-template>
+
+<!-- Dialog de Confirmación de Eliminación -->
+<ng-template #deleteDialog let-pedido let-ref="dialogRef">
+  <nb-card status="danger">
+    <nb-card-header>
+      <nb-icon icon="alert-triangle-outline"></nb-icon>
+      Confirmar Eliminación
+    </nb-card-header>
+
+    <nb-card-body>
+      <p>¿Está seguro que desea eliminar el pedido <strong>{{ pedido.numeroPedido }}</strong>?</p>
+      <p style="color: #8f9bb3; font-size: 0.9em;">Esta acción no se puede deshacer.</p>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <button nbButton status="danger" (click)="delete(pedido.id!)">
+        <nb-icon icon="trash-2-outline"></nb-icon> Eliminar
+      </button>
+      <button nbButton status="basic" (click)="ref.close()">
+        <nb-icon icon="close-outline"></nb-icon> Cancelar
+      </button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>
+
