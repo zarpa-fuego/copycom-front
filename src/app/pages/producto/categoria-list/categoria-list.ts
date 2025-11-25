@@ -32,7 +32,7 @@ export class CategoriaList implements OnInit {
   private dialogService = inject(NbDialogService);
   private toastService = inject(NbToastrService);
   private dialogRef?: NbDialogRef<any>;
-   categoriaIdToEdit?: number;
+  categoriaIdToEdit?: number;
 
   form = new FormGroup({
     nombre: new FormControl('', [Validators.required]),

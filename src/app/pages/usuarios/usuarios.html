@@ -1,0 +1,165 @@
+@let usuarios = $usuarioModelList();
+@let roles = $rolModelList();
+
+<nb-card>
+  <nb-card-header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h5>Usuarios</h5>
+      <button nbButton outline status="primary" (click)="openForm(dialog)">
+        <nb-icon icon="plus-circle-outline"></nb-icon>
+        Crear
+      </button>
+    </div>
+  </nb-card-header>
+
+  <nb-card-body>
+    <nb-list>
+      @for (usuario of usuarios; track usuario.id) {
+        <nb-list-item>
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div style="flex: 1;">
+              <strong>{{ usuario.username }}</strong>
+              <div style="color: #8f9bb3; font-size: 0.9em;">
+                {{ usuario.nombre }} {{ usuario.apellido }} - {{ usuario.email }}
+              </div>
+              @if (usuario.roles && usuario.roles.length > 0) {
+                <div style="color: #0095ff; font-size: 0.85em; margin-top: 4px;">
+                  Roles: {{ usuario.roles.join(', ') }}
+                </div>
+              }
+            </div>
+            <div>
+              <button nbButton size="small" status="info" ghost (click)="openForm(dialog, usuario)">
+                <nb-icon icon="edit-outline"></nb-icon>
+              </button>
+              <button nbButton size="small" status="danger" ghost
+                      (click)="openDeleteConfirmation(deleteDialog, usuario)">
+                <nb-icon icon="trash-2-outline"></nb-icon>
+              </button>
+            </div>
+          </div>
+        </nb-list-item>
+      } @empty {
+        <nb-list-item>
+          <div style="text-align: center; color: #8f9bb3; padding: 20px;">
+            No hay usuarios registrados
+          </div>
+        </nb-list-item>
+      }
+    </nb-list>
+  </nb-card-body>
+</nb-card>
+
+
+<!-- Dialog de Formulario (Crear/Editar) -->
+<ng-template #dialog let-data let-ref="dialogRef">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <nb-card>
+      <nb-card-header>
+        {{ usuarioIdToEdit ? 'Editar' : 'Nuevo' }} Usuario
+      </nb-card-header>
+
+      <nb-card-body>
+        <input
+          type="text"
+          nbInput
+          fullWidth
+          formControlName="username"
+          placeholder="Usuario"
+          [status]="form.get('username')?.invalid && form.get('username')?.touched ? 'danger' : 'basic'">
+
+        <input
+          type="email"
+          nbInput
+          fullWidth
+          formControlName="email"
+          placeholder="Email"
+          style="margin-top: 1rem;"
+          [status]="form.get('email')?.invalid && form.get('email')?.touched ? 'danger' : 'basic'">
+
+        <input
+          type="password"
+          nbInput
+          fullWidth
+          formControlName="password"
+          [placeholder]="usuarioIdToEdit ? 'Contraseña (dejar vacío para no cambiar)' : 'Contraseña'"
+          style="margin-top: 1rem;"
+          [status]="form.get('password')?.invalid && form.get('password')?.touched ? 'danger' : 'basic'">
+
+        <input
+          type="text"
+          nbInput
+          fullWidth
+          formControlName="nombre"
+          placeholder="Nombre"
+          style="margin-top: 1rem;"
+          [status]="form.get('nombre')?.invalid && form.get('nombre')?.touched ? 'danger' : 'basic'">
+
+        <input
+          type="text"
+          nbInput
+          fullWidth
+          formControlName="apellido"
+          placeholder="Apellido"
+          style="margin-top: 1rem;"
+          [status]="form.get('apellido')?.invalid && form.get('apellido')?.touched ? 'danger' : 'basic'">
+
+        <!-- ✅ Multiselect de Roles -->
+        <nb-select
+          multiple
+          fullWidth
+          formControlName="roles"
+          placeholder="Seleccionar Roles"
+          style="margin-top: 1rem;"
+          [status]="form.get('roles')?.invalid && form.get('roles')?.touched ? 'danger' : 'basic'">
+          @for (rol of roles; track rol.nombre) {
+            <nb-option [value]="rol.nombre">{{ rol.nombre }}</nb-option>
+          }
+        </nb-select>
+
+        @if (form.get('roles')?.invalid && form.get('roles')?.touched) {
+          <div style="color: #ff3d71; font-size: 0.85em; margin-top: 0.5rem;">
+            Debe seleccionar al menos un rol
+          </div>
+        }
+      </nb-card-body>
+
+      <nb-card-footer>
+        <button type="submit" nbButton outline status="primary" [disabled]="form.invalid">
+          <nb-icon icon="save-outline"></nb-icon>
+          Guardar
+        </button>
+        <button type="button" nbButton status="basic" (click)="ref.close()">
+          <nb-icon icon="close-outline"></nb-icon>
+          Cancelar
+        </button>
+      </nb-card-footer>
+    </nb-card>
+  </form>
+</ng-template>
+
+<!-- Dialog de Confirmación de Eliminación -->
+<ng-template #deleteDialog let-usuario let-ref="dialogRef">
+  <nb-card status="danger">
+    <nb-card-header>
+      <nb-icon icon="alert-triangle-outline"></nb-icon>
+      Confirmar Eliminación
+    </nb-card-header>
+
+    <nb-card-body>
+      <p>¿Está seguro que desea eliminar al usuario <strong>{{ usuario.username }}</strong>?</p>
+      <p style="color: #8f9bb3; font-size: 0.9em;">Esta acción no se puede deshacer.</p>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <button nbButton status="danger" (click)="delete(usuario.id)">
+        <nb-icon icon="trash-2-outline"></nb-icon>
+        Eliminar
+      </button>
+      <button nbButton status="basic" (click)="ref.close()">
+        <nb-icon icon="close-outline"></nb-icon>
+        Cancelar
+      </button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

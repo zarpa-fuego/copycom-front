@@ -78,7 +78,12 @@ export class MainLayout implements OnInit {
     {
       title: 'Configuración',
       icon: 'settings-outline',
-      link: '/configuracion'
+      children:[
+        {
+          title: 'usuarios',
+          link: '/usuario/lista',
+        }
+      ]
     }
   ];
 

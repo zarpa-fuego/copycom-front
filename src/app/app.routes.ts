@@ -6,6 +6,7 @@ import {loginGuard} from './guards/login-guard';
 import {authGuard} from './guards/auth-guard';
 import {CategoriaList} from './pages/producto/categoria-list/categoria-list';
 import {PedidoConsulta} from './pages/pedido-consulta/pedido-consulta';
+import {Usuarios} from './pages/usuarios/usuarios';
 
 export const routes: Routes = [
   {
@@ -36,6 +37,11 @@ export const routes: Routes = [
       {
         path: 'categoria/lista',
         component: CategoriaList,
+        canActivate: [authGuard,],
+      },
+      {
+        path: 'usuario/lista',
+        component: Usuarios,
         canActivate: [authGuard,],
       },
 
