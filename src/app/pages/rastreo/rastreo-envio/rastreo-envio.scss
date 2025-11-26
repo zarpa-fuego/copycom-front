@@ -1,2 +1,260 @@
-// Estilos para rastreo-envio si es necesario
+.rastreo-container {
+  background: #f7f9fc;
+  padding: 1.5rem;
+  min-height: calc(100vh - 4rem);
+}
 
+.rastreo-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.rastreo-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #222b45;
+  }
+
+  p {
+    margin: 0.5rem 0 0 0;
+    color: #8f9bb3;
+    font-size: 0.9rem;
+  }
+}
+
+.rastreo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-card {
+  nb-card-header {
+    padding: 1rem;
+  }
+
+  nb-card-body {
+    padding: 1rem;
+  }
+
+  .search-form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .search-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+    color: #222b45;
+    font-size: 0.9rem;
+  }
+
+  .help-link {
+    text-align: center;
+    margin-top: 0.5rem;
+
+    a {
+      color: #3366ff;
+      text-decoration: none;
+      font-size: 0.85em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+}
+
+.results-card {
+  nb-card-header {
+    padding: 1rem;
+  }
+
+  nb-card-body {
+    padding: 1rem;
+  }
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+
+  thead {
+    tr {
+      background: #f7f9fc;
+      border-bottom: 2px solid #e4e9f2;
+    }
+
+    th {
+      padding: 0.5rem;
+      text-align: left;
+      font-weight: 600;
+      color: #222b45;
+      font-size: 0.85rem;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e4e9f2;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f7f9fc;
+      }
+    }
+
+    td {
+      padding: 0.5rem;
+      vertical-align: top;
+    }
+  }
+
+  .envio-info {
+    font-weight: 500;
+    color: #222b45;
+    font-size: 0.9rem;
+  }
+
+  .envio-detail {
+    font-size: 0.8em;
+    color: #8f9bb3;
+    margin-top: 0.2rem;
+  }
+
+  .estado-badge {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: 500;
+    display: inline-block;
+  }
+}
+
+.envio-status {
+  margin-top: 1rem;
+
+  h4 {
+    margin-bottom: 0.75rem;
+    color: #222b45;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    margin-bottom: 0.75rem;
+    height: 8px;
+  }
+
+  .status-alert {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .info-grid {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .info-item {
+    padding: 0.75rem;
+    background: #f7f9fc;
+    border-radius: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-label {
+      color: #8f9bb3;
+      font-size: 0.75em;
+      margin-bottom: 0.2rem;
+    }
+
+    .info-value {
+      font-weight: 500;
+      color: #222b45;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      nb-icon {
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #8f9bb3;
+
+  nb-icon {
+    font-size: 2.5rem;
+    opacity: 0.3;
+    margin-bottom: 0.75rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  color: #8f9bb3;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.envio-info {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: #222b45;
+  margin-bottom: 0.5rem;
+}
+
+.envio-detail {
+  display: flex;
+  align-items: center;
+  font-size: 0.85em;
+  color: #8f9bb3;
+  margin-top: 0.3rem;
+}

@@ -21,11 +21,6 @@ export const routes: Routes = [
     component: PedidoConsulta,
   },
   {
-    path: 'rastreo',
-    component: RastreoEnvio,
-  },
-
-  {
     path: '',
     component: MainLayout,
     children: [
@@ -54,6 +49,11 @@ export const routes: Routes = [
         path: 'envios/lista',
         component: EnvioList,
         canActivate: [authGuard,],
+      },
+      {
+        path: 'rastreo',
+        component: RastreoEnvio,
+        // Sin authGuard para que sea público pero dentro del layout
       },
 
     ]

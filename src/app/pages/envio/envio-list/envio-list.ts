@@ -37,6 +37,8 @@ export class EnvioList implements OnInit {
 
   $envioList = signal<EnvioModel[]>([]);
   $pedidos = signal<PedidoModel[]>([]);
+  $loading = signal<boolean>(false);
+  
   private envioService = inject(EnvioService);
   private pedidoService = inject(PedidoService);
   private dialogService = inject(NbDialogService);
@@ -45,6 +47,20 @@ export class EnvioList implements OnInit {
   envioIdToEdit?: number;
 
   estadoOptions = ENVIO_ESTADO_OPTIONS;
+
+  getPedidoByEnvio(envio: EnvioModel): PedidoModel | undefined {
+    return this.$pedidos().find(p => p.id === envio.idPedido);
+  }
+
+  getEstadoClass(estado: string): string {
+    const estadoMap: { [key: string]: string } = {
+      'ENTREGADO': 'estado-entregado',
+      'EN_TRANSITO': 'estado-en-transito',
+      'EN_REPARTO': 'estado-en-reparto',
+      'CANCELADO': 'estado-cancelado'
+    };
+    return estadoMap[estado] || '';
+  }
 
   form = new FormGroup({
     idPedido: new FormControl<number | null>(null, [Validators.required]),
@@ -92,12 +108,15 @@ export class EnvioList implements OnInit {
   }
 
   private loadEnvios(): void {
+    this.$loading.set(true);
     this.envioService.list().subscribe({
       next: data => {
         this.$envioList.set(data);
+        this.$loading.set(false);
       },
       error: err => {
         this.toastService.danger('Error al cargar envíos', 'Error');
+        this.$loading.set(false);
       }
     });
   }
@@ -111,34 +130,31 @@ export class EnvioList implements OnInit {
   }
 
   save() {
-    const envio = this.form.getRawValue() as EnvioModel;
-
-    if (this.envioIdToEdit) {
-      this.envioService.update(this.envioIdToEdit, envio).subscribe({
-        next: () => {
-          this.loadEnvios();
-          this.form.reset();
-          this.toastService.success('Envío actualizado!');
-          this.dialogRef?.close();
-          this.envioIdToEdit = undefined;
-        },
-        error: err => {
-          this.toastService.danger('Error al actualizar envío', 'Error');
-        }
-      });
-    } else {
-      this.envioService.save(envio).subscribe({
-        next: () => {
-          this.loadEnvios();
-          this.form.reset();
-          this.toastService.success('Envío creado!');
-          this.dialogRef?.close();
-        },
-        error: err => {
-          this.toastService.danger('Error al crear envío', 'Error');
-        }
-      });
+    if (this.form.invalid) {
+      this.toastService.warning('Por favor complete todos los campos requeridos', 'Validación');
+      return;
     }
+
+    const envio = this.form.getRawValue() as EnvioModel;
+    const isEdit = !!this.envioIdToEdit;
+
+    const operation = isEdit 
+      ? this.envioService.update(this.envioIdToEdit!, envio)
+      : this.envioService.save(envio);
+
+    operation.subscribe({
+      next: () => {
+        this.loadEnvios();
+        this.form.reset({ estadoEnvio: 'EN_PREPARACION' });
+        this.toastService.success(`Envío ${isEdit ? 'actualizado' : 'creado'} exitosamente!`);
+        this.dialogRef?.close();
+        this.envioIdToEdit = undefined;
+      },
+      error: (err) => {
+        const errorMsg = err?.error?.message || `Error al ${isEdit ? 'actualizar' : 'crear'} envío`;
+        this.toastService.danger(errorMsg, 'Error');
+      }
+    });
   }
 
   delete(id: number) {

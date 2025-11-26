@@ -1,227 +1,286 @@
-<nb-layout>
-  <nb-layout-column>
-    <div style="min-height: 100vh; background: #f7f9fc; padding: 2rem;">
-      <div style="max-width: 1400px; margin: 0 auto;">
-        
-        <!-- Header -->
-        <div style="text-align: center; margin-bottom: 2rem;">
-          <h1 style="margin: 0; font-size: 2rem; font-weight: 600; color: #222b45;">
-            RASTREO DE PEDIDO
-          </h1>
-          <p style="margin: 0.5rem 0 0 0; color: #8f9bb3; font-size: 1rem;">
-            Rastrea el estado de tu pedido y envío
-          </p>
-        </div>
+<div class="rastreo-container">
+  <div class="rastreo-content">
+    
+    <!-- Header -->
+    <header class="rastreo-header">
+      <h1>RASTREO DE PEDIDO</h1>
+      <p>Rastrea el estado de tu pedido y envío</p>
+    </header>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
-          
-          <!-- Sección de Búsqueda (Izquierda) -->
-          <div>
-            <nb-card>
-              <nb-card-header>
-                <h3 style="margin: 0;">Datos de Búsqueda</h3>
-              </nb-card-header>
-              <nb-card-body>
-                <div style="display: grid; gap: 1rem;">
-                  <!-- Campo de Búsqueda -->
-                  <div>
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #222b45;">
-                      Número de Serie
-                    </label>
-                    <input
-                      nbInput
-                      fullWidth
-                      type="text"
-                      [(ngModel)]="numeroSerie"
-                      placeholder="Ej: OLV-123456789"
-                      fieldSize="large"
-                      (keyup.enter)="buscar()"
-                    >
+    <div class="rastreo-grid">
+      
+      <!-- Sección de Búsqueda (Izquierda) -->
+      <aside class="search-card">
+        <nb-card>
+          <nb-card-header>
+            <h3>Datos de Búsqueda</h3>
+          </nb-card-header>
+          <nb-card-body>
+            <form class="search-form" (ngSubmit)="buscar()">
+              <!-- Campo de Búsqueda -->
+              <div>
+                <label for="numeroSerie" class="search-label">
+                  Número de Serie
+                </label>
+                <input
+                  id="numeroSerie"
+                  nbInput
+                  fullWidth
+                  type="text"
+                  [(ngModel)]="numeroSerie"
+                  name="numeroSerie"
+                  placeholder="Ej: OLV-123456789"
+                  [disabled]="$loading()"
+                  (keyup.enter)="buscar()"
+                  autocomplete="off"
+                >
+              </div>
+
+              <!-- Botón de Búsqueda -->
+              <button
+                nbButton
+                type="submit"
+                status="primary"
+                fullWidth
+                [disabled]="$loading() || !numeroSerie.trim()">
+                @if ($loading()) {
+                  <nb-icon icon="loader-outline" class="spinning"></nb-icon>
+                  Buscando...
+                } @else {
+                  <nb-icon icon="search-outline"></nb-icon>
+                  BUSCAR
+                }
+              </button>
+
+              <!-- Ayuda -->
+              <div class="help-link">
+                <a href="#" (click)="$event.preventDefault()" title="Ayuda">
+                  <nb-icon icon="question-mark-circle-outline"></nb-icon>
+                  Ayuda
+                </a>
+              </div>
+            </form>
+          </nb-card-body>
+        </nb-card>
+      </aside>
+
+      <!-- Sección de Resultados (Derecha) -->
+      <main class="results-card">
+        @if ($loading()) {
+          <nb-card>
+            <nb-card-body>
+              <div class="loading-state">
+                <nb-icon icon="loader-outline" class="spinning" style="font-size: 2rem;"></nb-icon>
+                <span style="margin-left: 0.5rem;">Buscando envío...</span>
+              </div>
+            </nb-card-body>
+          </nb-card>
+        } @else if ($envio()) {
+          <nb-card>
+            <nb-card-header>
+              <h3>Resultados de la Búsqueda</h3>
+            </nb-card-header>
+            <nb-card-body>
+              @let envio = $envio()!;
+              <!-- Tabla de Resultados -->
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th>Cant.</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>
+                      <div class="envio-info">
+                        <nb-icon icon="cube-outline" style="margin-right: 0.5rem; color: #3366ff;"></nb-icon>
+                        Envío: {{ envio.numeroGuia }}
+                      </div>
+                      @if ($pedido()) {
+                        @let pedido = $pedido()!;
+                        <div class="envio-detail">
+                          <nb-icon icon="shopping-cart-outline" style="margin-right: 0.25rem;"></nb-icon>
+                          Pedido: {{ pedido.numeroPedido }} | Cliente: {{ pedido.idCliente }}
+                        </div>
+                        <div class="envio-detail">
+                          <nb-icon icon="cash-outline" style="margin-right: 0.25rem;"></nb-icon>
+                          Total: S/ {{ pedido.total }}
+                        </div>
+                      }
+                      <div class="envio-detail">
+                        <nb-icon icon="car-outline" style="margin-right: 0.25rem;"></nb-icon>
+                        Transportista: {{ envio.transportista }}
+                      </div>
+                    </td>
+                    <td>
+                      <span [class]="getEstadoBadgeClass(envio.estadoEnvio)" class="estado-badge">
+                        {{ getEstadoLabel(envio.estadoEnvio) }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Información Detallada del Envío -->
+              <section class="envio-status">
+                <h4>Estado del Envío</h4>
+                
+                <nb-progress-bar 
+                  [value]="getEstadoProgress(envio.estadoEnvio)" 
+                  [status]="getEstadoColor(envio.estadoEnvio)"
+                  class="progress-bar">
+                </nb-progress-bar>
+                
+                <nb-alert [status]="getEstadoColor(envio.estadoEnvio)" class="status-alert">
+                  {{ getEstadoMensaje(envio.estadoEnvio) }}
+                </nb-alert>
+
+                <!-- Información Adicional del Envío -->
+                <div class="info-grid">
+                  <div class="info-item">
+                    <div class="info-label">Origen</div>
+                    <div class="info-value">
+                      <nb-icon icon="pin-outline"></nb-icon>
+                      {{ envio.direccionOrigen }}
+                    </div>
                   </div>
 
-                  <!-- Botón de Búsqueda -->
-                  <button
-                    nbButton
-                    status="primary"
-                    size="large"
-                    fullWidth
-                    (click)="buscar()"
-                    style="margin-top: 0.5rem;">
-                    <nb-icon icon="search-outline"></nb-icon>
-                    BUSCAR
-                  </button>
-
-                  <!-- Ayuda -->
-                  <div style="text-align: center; margin-top: 1rem;">
-                    <a href="#" style="color: #3366ff; text-decoration: none; font-size: 0.9em;">
-                      <nb-icon icon="question-mark-circle-outline"></nb-icon>
-                      Ayuda
-                    </a>
+                  <div class="info-item">
+                    <div class="info-label">Destino</div>
+                    <div class="info-value">
+                      <nb-icon icon="navigation-2-outline"></nb-icon>
+                      {{ envio.direccionDestino }}
+                    </div>
                   </div>
-                </div>
-              </nb-card-body>
-            </nb-card>
-          </div>
 
-          <!-- Sección de Resultados (Derecha) -->
-          <div>
-            @if ($envio()) {
-              <nb-card>
-                <nb-card-header>
-                  <h3 style="margin: 0;">Resultados de la Búsqueda</h3>
-                </nb-card-header>
-                <nb-card-body>
-                  <!-- Tabla de Resultados -->
-                  @if ($envio()) {
-                    @let envio = $envio()!;
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;">
-                      <thead>
-                        <tr style="background: #f7f9fc; border-bottom: 2px solid #e4e9f2;">
-                          <th style="padding: 0.75rem; text-align: left; font-weight: 600; color: #222b45;">Cant.</th>
-                          <th style="padding: 0.75rem; text-align: left; font-weight: 600; color: #222b45;">Descripción</th>
-                          <th style="padding: 0.75rem; text-align: left; font-weight: 600; color: #222b45;">Estado</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr style="border-bottom: 1px solid #e4e9f2;">
-                          <td style="padding: 0.75rem;">1</td>
-                          <td style="padding: 0.75rem;">
-                            <div style="font-weight: 500; color: #222b45;">Envío: {{ envio.numeroGuia }}</div>
-                            @if ($pedido()) {
-                              <div style="font-size: 0.85em; color: #8f9bb3; margin-top: 0.25rem;">
-                                Pedido: {{ $pedido()!.numeroPedido }} | Cliente: {{ $pedido()!.idCliente }}
-                              </div>
-                            }
-                            <div style="font-size: 0.85em; color: #8f9bb3; margin-top: 0.25rem;">
-                              Transportista: {{ envio.transportista }}
-                            </div>
-                            <div style="font-size: 0.85em; color: #8f9bb3; margin-top: 0.25rem;">
-                              Destino: {{ envio.direccionDestino }}
-                            </div>
-                          </td>
-                          <td style="padding: 0.75rem;">
-                            <span [class]="getEstadoBadgeClass(envio.estadoEnvio)" 
-                                  style="padding: 4px 12px; border-radius: 4px; font-size: 0.85em; font-weight: 500;">
-                              {{ envio.estadoEnvio }}
+                  @if (envio.fechaEnvio) {
+                    <div class="info-item">
+                      <div class="info-label">Fecha de Envío</div>
+                      <div class="info-value">
+                        <nb-icon icon="calendar-outline"></nb-icon>
+                        {{ formatFecha(envio.fechaEnvio) }}
+                      </div>
+                    </div>
+                  }
+
+                  @if (envio.fechaEstimadaEntrega) {
+                    <div class="info-item">
+                      <div class="info-label">Entrega Estimada</div>
+                      <div class="info-value">
+                        <nb-icon icon="time-outline"></nb-icon>
+                        {{ formatFecha(envio.fechaEstimadaEntrega) }}
+                        @if (calcularDiasRestantes(envio.fechaEstimadaEntrega) !== null) {
+                          @let dias = calcularDiasRestantes(envio.fechaEstimadaEntrega)!;
+                          @if (dias > 0) {
+                            <span style="color: #ffaa00; margin-left: 0.5rem; font-size: 0.85em;">
+                              ({{ dias }} día{{ dias !== 1 ? 's' : '' }} restante{{ dias !== 1 ? 's' : '' }})
                             </span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  }
-
-                  <!-- Información Detallada del Envío -->
-                  @if ($envio()) {
-                    @let envio = $envio()!;
-                    <div style="margin-top: 1.5rem;">
-                      <h4 style="margin-bottom: 1rem; color: #222b45;">Estado del Envío</h4>
-                      
-                      <nb-progress-bar 
-                        [value]="getEstadoProgress(envio.estadoEnvio)" 
-                        [status]="getEstadoColor(envio.estadoEnvio)"
-                        style="margin-bottom: 1rem;">
-                      </nb-progress-bar>
-                      
-                      <nb-alert [status]="getEstadoColor(envio.estadoEnvio)">
-                        {{ getEstadoMensaje(envio.estadoEnvio) }}
-                      </nb-alert>
-
-                      <!-- Información Adicional del Envío -->
-                      <div style="margin-top: 1.5rem; display: grid; gap: 1rem;">
-                        <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                          <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Origen</div>
-                          <div style="font-weight: 500; color: #222b45;">
-                            <nb-icon icon="pin-outline" style="margin-right: 4px;"></nb-icon>
-                            {{ envio.direccionOrigen }}
-                          </div>
-                        </div>
-
-                        <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                          <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Destino</div>
-                          <div style="font-weight: 500; color: #222b45;">
-                            <nb-icon icon="navigation-2-outline" style="margin-right: 4px;"></nb-icon>
-                            {{ envio.direccionDestino }}
-                          </div>
-                        </div>
-
-                        @if (envio.fechaEnvio) {
-                          <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                            <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Fecha de Envío</div>
-                            <div style="font-weight: 500; color: #222b45;">
-                              <nb-icon icon="calendar-outline" style="margin-right: 4px;"></nb-icon>
-                              {{ envio.fechaEnvio | date:'medium' }}
-                            </div>
-                          </div>
-                        }
-
-                        @if (envio.fechaEstimadaEntrega) {
-                          <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                            <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Entrega Estimada</div>
-                            <div style="font-weight: 500; color: #222b45;">
-                              <nb-icon icon="time-outline" style="margin-right: 4px;"></nb-icon>
-                              {{ envio.fechaEstimadaEntrega | date:'medium' }}
-                            </div>
-                          </div>
-                        }
-
-                        @if (envio.fechaRealEntrega) {
-                          <div style="padding: 1rem; background: #00d68f; color: white; border-radius: 6px;">
-                            <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 0.25rem;">Fecha de Entrega</div>
-                            <div style="font-weight: 600;">
-                              <nb-icon icon="checkmark-circle-2-outline" style="margin-right: 4px;"></nb-icon>
-                              {{ envio.fechaRealEntrega | date:'medium' }}
-                            </div>
-                          </div>
+                          } @else if (dias === 0) {
+                            <span style="color: #ffaa00; margin-left: 0.5rem; font-size: 0.85em;">
+                              (Hoy)
+                            </span>
+                          } @else {
+                            <span style="color: #ff3d71; margin-left: 0.5rem; font-size: 0.85em;">
+                              (Vencido hace {{ abs(dias) }} día{{ abs(dias) !== 1 ? 's' : '' }})
+                            </span>
+                          }
                         }
                       </div>
                     </div>
                   }
 
-                  <!-- Información del Pedido Asociado -->
-                  @if ($pedido()) {
-                    @let pedido = $pedido()!;
-                    <div style="margin-top: 1.5rem;">
-                      <h4 style="margin-bottom: 1rem; color: #222b45;">Información del Pedido</h4>
-                      
-                      <div style="margin-top: 1rem; display: grid; gap: 1rem;">
-                        <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                          <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Número de Pedido</div>
-                          <div style="font-weight: 600; color: #222b45; font-size: 1.1em;">{{ pedido.numeroPedido }}</div>
-                        </div>
-
-                        <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                          <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Total</div>
-                          <div style="font-weight: 600; color: #222b45; font-size: 1.2em;">S/ {{ pedido.total }}</div>
-                        </div>
-
-                        @if (pedido.fechaPedido) {
-                          <div style="padding: 1rem; background: #f7f9fc; border-radius: 6px;">
-                            <div style="color: #8f9bb3; font-size: 0.85em; margin-bottom: 0.25rem;">Fecha del Pedido</div>
-                            <div style="font-weight: 500; color: #222b45;">
-                              <nb-icon icon="calendar-outline" style="margin-right: 4px;"></nb-icon>
-                              {{ pedido.fechaPedido | date:'medium' }}
-                            </div>
-                          </div>
-                        }
+                  @if (envio.fechaRealEntrega) {
+                    <div class="info-item" style="background: #00d68f; color: white;">
+                      <div class="info-label" style="color: rgba(255, 255, 255, 0.9);">Fecha de Entrega</div>
+                      <div class="info-value" style="color: white; font-weight: 600;">
+                        <nb-icon icon="checkmark-circle-2-outline"></nb-icon>
+                        {{ formatFecha(envio.fechaRealEntrega) }}
                       </div>
                     </div>
                   }
-                </nb-card-body>
-              </nb-card>
-            } @else {
-              <nb-card>
-                <nb-card-body>
-                  <div style="text-align: center; padding: 3rem; color: #8f9bb3;">
-                    <nb-icon icon="search-outline" style="font-size: 3rem; opacity: 0.3; margin-bottom: 1rem;"></nb-icon>
-                    <p style="margin: 0;">Ingrese los datos de búsqueda para consultar el estado de su pedido o envío</p>
+                </div>
+
+                <!-- Información del Pedido -->
+                @if ($pedido()) {
+                  @let pedido = $pedido()!;
+                  <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e4e9f2;">
+                    <h4 style="margin-bottom: 1rem; color: #222b45; font-size: 0.95rem; font-weight: 600;">
+                      <nb-icon icon="shopping-cart-outline" style="margin-right: 0.5rem;"></nb-icon>
+                      Información del Pedido
+                    </h4>
+                    <div class="info-grid">
+                      <div class="info-item">
+                        <div class="info-label">Número de Pedido</div>
+                        <div class="info-value">
+                          <nb-icon icon="hash-outline"></nb-icon>
+                          {{ pedido.numeroPedido }}
+                        </div>
+                      </div>
+                      <div class="info-item">
+                        <div class="info-label">Estado del Pedido</div>
+                        <div class="info-value">
+                          <span [class]="getPedidoEstadoBadgeClass(pedido.estadoPedido)" 
+                                style="padding: 3px 10px; border-radius: 4px; font-size: 0.85em; font-weight: 500;">
+                            {{ getPedidoEstadoLabel(pedido.estadoPedido) }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="info-item">
+                        <div class="info-label">Total</div>
+                        <div class="info-value" style="color: #00d68f; font-weight: 600; font-size: 1.1em;">
+                          <nb-icon icon="cash-outline"></nb-icon>
+                          S/ {{ pedido.total }}
+                        </div>
+                      </div>
+                      @if (pedido.fechaPedido) {
+                        <div class="info-item">
+                          <div class="info-label">Fecha del Pedido</div>
+                          <div class="info-value">
+                            <nb-icon icon="calendar-outline"></nb-icon>
+                            {{ formatFecha(pedido.fechaPedido) }}
+                          </div>
+                        </div>
+                      }
+                      @if (pedido.prioridad) {
+                        <div class="info-item">
+                          <div class="info-label">Prioridad</div>
+                          <div class="info-value">
+                            <nb-icon icon="flag-outline"></nb-icon>
+                            {{ pedido.prioridad }}
+                          </div>
+                        </div>
+                      }
+                    </div>
                   </div>
-                </nb-card-body>
-              </nb-card>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-  </nb-layout-column>
-</nb-layout>
+                }
 
+                @if (envio.observaciones) {
+                  <div style="margin-top: 1rem; padding: 1rem; background: #f7f9fc; border-radius: 6px; border-left: 3px solid #3366ff;">
+                    <div style="color: #8f9bb3; font-size: 0.75em; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem;">
+                      <nb-icon icon="file-text-outline"></nb-icon>
+                      Observaciones
+                    </div>
+                    <div style="color: #222b45; font-size: 0.9rem;">{{ envio.observaciones }}</div>
+                  </div>
+                }
+              </section>
+
+            </nb-card-body>
+          </nb-card>
+        } @else {
+          <nb-card>
+            <nb-card-body>
+              <div class="empty-state">
+                <nb-icon icon="search-outline"></nb-icon>
+                <p>Ingrese los datos de búsqueda para consultar el estado de su pedido o envío</p>
+              </div>
+            </nb-card-body>
+          </nb-card>
+        }
+      </main>
+    </div>
+  </div>
+</div>

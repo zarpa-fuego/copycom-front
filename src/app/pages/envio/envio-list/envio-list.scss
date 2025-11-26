@@ -1,2 +1,264 @@
-// Estilos para envio-list si es necesario
+.envio-container {
+  padding: 1rem;
+}
 
+.envio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  h5 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #222b45;
+  }
+}
+
+.envio-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.envio-card {
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  padding: 1.25rem;
+  background: white;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #e4e9f2;
+    transition: background 0.3s ease;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    border-color: #3366ff;
+
+    &::before {
+      background: #3366ff;
+    }
+  }
+
+  &.estado-entregado::before {
+    background: #00d68f;
+  }
+
+  &.estado-en-transito::before {
+    background: #0095ff;
+  }
+
+  &.estado-en-reparto::before {
+    background: #ffaa00;
+  }
+
+  &.estado-cancelado::before {
+    background: #ff3d71;
+  }
+}
+
+.envio-header-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.guia-badge {
+  background: linear-gradient(135deg, #3366ff 0%, #764ba2 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(51, 102, 255, 0.3);
+}
+
+.estado-badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.envio-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-item {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+
+  .detail-icon {
+    color: #8f9bb3;
+    font-size: 1.1rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .detail-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .detail-label {
+    color: #8f9bb3;
+    font-size: 0.75em;
+    margin-bottom: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .detail-value {
+    font-weight: 500;
+    color: #222b45;
+    font-size: 0.9rem;
+    word-break: break-word;
+  }
+}
+
+.direccion-item {
+  padding: 0.75rem;
+  background: #f7f9fc;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  border-left: 3px solid;
+
+  &.origen {
+    border-left-color: #00d68f;
+  }
+
+  &.destino {
+    border-left-color: #ff6b6b;
+  }
+
+  .direccion-label {
+    color: #8f9bb3;
+    font-size: 0.75em;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .direccion-value {
+    font-size: 0.9em;
+    color: #222b45;
+    font-weight: 500;
+  }
+}
+
+.envio-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e4e9f2;
+}
+
+.envio-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fecha-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #8f9bb3;
+  font-size: 0.85em;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #8f9bb3;
+
+  nb-icon {
+    font-size: 4rem;
+    opacity: 0.3;
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    font-size: 1.2em;
+    margin-bottom: 0.5rem;
+    color: #222b45;
+  }
+
+  p {
+    font-size: 0.95em;
+    margin: 0;
+  }
+}
+
+// Formulario
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #222b45;
+    font-size: 0.9rem;
+
+    nb-icon {
+      color: #3366ff;
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .envio-details {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .envio-header-info {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

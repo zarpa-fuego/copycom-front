@@ -9,7 +9,6 @@ import {
   NbCardModule,
   NbIconModule,
   NbInputModule,
-  NbLayoutModule,
   NbProgressBarModule,
   NbTableModule,
   NbToastrService
@@ -20,7 +19,6 @@ import {DatePipe} from '@angular/common';
 @Component({
   selector: 'app-rastreo-envio',
   imports: [
-    NbLayoutModule,
     NbCardModule,
     NbInputModule,
     NbButtonModule,
@@ -37,6 +35,7 @@ import {DatePipe} from '@angular/common';
 export class RastreoEnvio {
   $envio = signal<EnvioModel | null>(null);
   $pedido = signal<PedidoModel | null>(null);
+  $loading = signal<boolean>(false);
   
   numeroSerie = '';
 
@@ -45,8 +44,16 @@ export class RastreoEnvio {
   private toaster = inject(NbToastrService);
 
   buscar() {
-    if (!this.numeroSerie.trim()) {
+    const numeroSerieTrimmed = this.numeroSerie.trim();
+    
+    if (!numeroSerieTrimmed) {
       this.toaster.warning('Ingrese un número de serie', 'Advertencia');
+      return;
+    }
+
+    // Validación básica de formato (opcional)
+    if (numeroSerieTrimmed.length < 3) {
+      this.toaster.warning('El número de serie debe tener al menos 3 caracteres', 'Advertencia');
       return;
     }
 
@@ -54,18 +61,25 @@ export class RastreoEnvio {
   }
 
   private buscarPorNumeroSerie() {
-    this.envioService.getByNumeroGuia(this.numeroSerie).subscribe({
+    this.$loading.set(true);
+    this.$envio.set(null);
+    this.$pedido.set(null);
+
+    this.envioService.getByNumeroGuia(this.numeroSerie.trim()).subscribe({
       next: (envio) => {
         this.$envio.set(envio);
         if (envio.idPedido) {
           this.cargarPedido(envio.idPedido);
         }
         this.toaster.success('Envío encontrado', 'Éxito');
+        this.$loading.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.$envio.set(null);
         this.$pedido.set(null);
-        this.toaster.danger('No se encontró envío con ese número de serie', 'Error');
+        const errorMessage = err?.error?.message || 'No se encontró envío con ese número de serie';
+        this.toaster.danger(errorMessage, 'Error');
+        this.$loading.set(false);
       }
     });
   }
@@ -130,6 +144,52 @@ export class RastreoEnvio {
       case 'CANCELADO': return 'bg-light-danger text-danger';
       default: return 'bg-light-warning text-warning';
     }
+  }
+
+  getEstadoLabel(estado: string): string {
+    const estadoMap: { [key: string]: string } = {
+      'EN_PREPARACION': 'En Preparación',
+      'EN_TRANSITO': 'En Tránsito',
+      'EN_REPARTO': 'En Reparto',
+      'ENTREGADO': 'Entregado',
+      'CANCELADO': 'Cancelado'
+    };
+    return estadoMap[estado] || estado;
+  }
+
+  getPedidoEstadoLabel(estado: string): string {
+    const estadoMap: { [key: string]: string } = {
+      'PENDIENTE': 'Pendiente',
+      'EN_PROCESO': 'En Proceso',
+      'COMPLETADO': 'Completado',
+      'CANCELADO': 'Cancelado'
+    };
+    return estadoMap[estado] || estado;
+  }
+
+  formatFecha(fecha: string | Date | undefined): string {
+    if (!fecha) return 'No especificada';
+    const date = new Date(fecha);
+    return date.toLocaleDateString('es-PE', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  calcularDiasRestantes(fechaEstimada: string | Date | undefined): number | null {
+    if (!fechaEstimada) return null;
+    const hoy = new Date();
+    const estimada = new Date(fechaEstimada);
+    const diffTime = estimada.getTime() - hoy.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  }
+
+  abs(num: number): number {
+    return Math.abs(num);
   }
 }
 
